@@ -1,0 +1,22 @@
+.gnome-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.gnome-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.gnome-photo {
+  width: 50px;
+  height: 50px;
+  object-fit: cover;
+}
+
+.gnome-actions {
+  display: flex;
+  gap: 8px;
+}
