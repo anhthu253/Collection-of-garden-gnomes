@@ -30,7 +30,7 @@ public class GnomeService
         return gnomeDto;
     }
 
-    public async Task<Guid> Add(GnomeDto gnomeDto)
+    public async Task<GnomeDto?> Add(GnomeDto gnomeDto)
     {
         var gnome = _gnomeMapper.MapToEntity(gnomeDto);
         if (gnome == null)
@@ -46,10 +46,10 @@ public class GnomeService
             }
         }
         await _unitOfWork.SaveAsync();
-        var id = gnome.Id; // ID is generated after saving
-        return id;
+        var res = _gnomeMapper.MapToDto(gnome);
+        return res;
     }
-    public async Task<int> Update(Guid id, GnomeDto gnomeDto)
+    public async Task<GnomeDto?> Update(Guid id, GnomeDto gnomeDto)
     {
         if (gnomeDto == null)
             throw new ArgumentException("Gnome cannot be null");
@@ -75,14 +75,15 @@ public class GnomeService
                 await _gnomeGroupService.AddGnomeToGroupAsync(id, groupId);
             }
         }
-        return 1;
+        var res = _gnomeMapper.MapToDto(existing);
+        return res;
     }
-    public async Task<int> Delete(Guid id)
+    public async Task Delete(Guid id)
     {
         var existing = await _repo.GetById(id);
         if (existing == null)
             throw new NotFoundException($"Gnome with ID {id} not found.");
         _repo.Delete(existing);
-        return await _unitOfWork.SaveAsync();
+        await _unitOfWork.SaveAsync();
     }
 }

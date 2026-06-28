@@ -1,5 +1,11 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { deleteGnome, fetchAllGnomes, fetchGnome, updateGnome } from "./action";
+import {
+  createGnome,
+  deleteGnome,
+  fetchAllGnomes,
+  fetchGnome,
+  updateGnome,
+} from "./action";
 import { InitialGnomeDto } from "../dtos/GnomeDto";
 
 export const gnomeSlice = createSlice({
@@ -9,8 +15,13 @@ export const gnomeSlice = createSlice({
     gnomes: [InitialGnomeDto],
     isGnomeLoading: false,
     gnome: InitialGnomeDto,
+    error: "",
   },
-  reducers: {},
+  reducers: {
+    cleanErrors: (state) => {
+      state.error = "";
+    },
+  },
   extraReducers: (builder) => {
     builder.addCase(fetchAllGnomes.pending, (state) => {
       state.isGnomeListLoading = true;
@@ -29,14 +40,24 @@ export const gnomeSlice = createSlice({
       state.isGnomeLoading = false;
       state.gnome = action.payload;
     });
+    builder.addCase(createGnome.fulfilled, (state, action) => {
+      state.gnomes.push(action.payload);
+    });
+    builder.addCase(createGnome.rejected, (state, action) => {
+      state.error = action.payload.errors.join("\n");
+    });
     builder.addCase(updateGnome.fulfilled, (state, action) => {
       state.gnomes = state.gnomes.map((g) =>
         g.id === action.payload.id ? action.payload : g,
       );
+    });
+    builder.addCase(updateGnome.rejected, (state, action) => {
+      state.error = action.payload.errors.join("\n");
     });
     builder.addCase(deleteGnome.fulfilled, (state, action) => {
       state.gnomes = state.gnomes.filter((g) => g.id !== action.payload);
     });
   },
 });
+export const { cleanErrors } = gnomeSlice.actions;
 export default gnomeSlice.reducer;

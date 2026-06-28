@@ -1,3 +1,4 @@
+using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -8,12 +9,14 @@ public class MainController : ControllerBase
     private readonly GnomeService _gnomeService;
     private readonly GroupService _groupService;
     private readonly GnomeGroupService _gnomeGroupService;
+    private readonly IValidator<GnomeDto> _validator;
 
-    public MainController(GnomeService gnomeService, GroupService groupService, GnomeGroupService gnomeGroupService)
+    public MainController(GnomeService gnomeService, GroupService groupService, GnomeGroupService gnomeGroupService, IValidator<GnomeDto> validator)
     {
         _gnomeService = gnomeService;
         _groupService = groupService;
         _gnomeGroupService = gnomeGroupService;
+        _validator = validator;
 
     }
 
@@ -34,27 +37,42 @@ public class MainController : ControllerBase
     [HttpPost("gnomes")]
     public async Task<IActionResult> CreateGnome(GnomeDto gnomeDto)
     {
+        var validation = await _validator.ValidateAsync(gnomeDto);
+        if (!validation.IsValid)
+            return BadRequest(new
+            {
+                message = "Validation failed",
+                errors = validation.Errors.Select(x => x.ErrorMessage)
+            });
 
-        var id = await _gnomeService.Add(gnomeDto);
+        var created = await _gnomeService.Add(gnomeDto);
         return CreatedAtAction(
             nameof(GetGnome),
-            new { id = id },
-            null
+            new { id = created?.Id },
+            created
         );
     }
 
     [HttpPut("gnomes/{id}")]
     public async Task<ActionResult<Gnome>> UpdateGnome(Guid id, [FromBody] GnomeDto gnomeDto)
     {
-        await _gnomeService.Update(id, gnomeDto);
-        return NoContent();
+        var validation = await _validator.ValidateAsync(gnomeDto);
+        if (!validation.IsValid)
+            return BadRequest(new
+            {
+                message = "Validation failed",
+                errors = validation.Errors.Select(x => x.ErrorMessage)
+            });
+
+        var result = await _gnomeService.Update(id, gnomeDto);
+        return Ok(result);
     }
 
     [HttpDelete("gnomes/{id}")]
     public async Task<ActionResult<Gnome>> DeleteGnome(Guid id)
     {
         await _gnomeService.Delete(id);
-        return NoContent();
+        return Ok(id);
     }
 
     [HttpGet("groups")]

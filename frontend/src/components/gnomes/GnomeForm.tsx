@@ -62,8 +62,10 @@ export const GnomeForm =({ gnome, groups, onChange }: Props) => {
         value={gnome.gender}
         onChange={(e) => onChange("gender", e.target.value)}
       >
+        <option  value=""></option>
         <option  value="Male">Male</option>
         <option  value="Female">Female</option>
+        <option  value="Other">Other</option>
       </select>
 
       {/* Hat Color */}

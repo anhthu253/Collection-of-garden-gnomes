@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("GnomeHubApi")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+3c0177ba11ddc9d21a77abacab89c95fed7154a1")]
 [assembly: System.Reflection.AssemblyProductAttribute("GnomeHubApi")]
 [assembly: System.Reflection.AssemblyTitleAttribute("GnomeHubApi")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
